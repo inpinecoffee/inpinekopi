@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#1f558b">
+<title>Inpine Inventory</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="loginScreen" class="login-screen">
+  <form id="loginForm" class="login-card">
+    <div class="login-brand"><div class="brand-mark">I</div><div><strong>INPINE COFFEE</strong><small>INVENTORY MANAGEMENT SYSTEM</small></div></div>
+    <div><div class="eyebrow">OWNER ACCESS</div><h1>Selamat datang kembali.</h1><p>Login untuk mengelola inventory Inpine Coffee.</p></div>
+    <label>Email<input id="loginEmail" type="email" autocomplete="username" placeholder="Email Owner" required></label>
+    <label>Password<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password" required></label>
+    <button class="primary login-submit" type="submit">Masuk ke aplikasi</button>
+    <p id="loginError" class="login-error" role="alert"></p>
+    <small class="login-footnote">Akses khusus Owner Inpine Coffee.</small>
+  </form>
+</div>
+<div class="app-shell" id="appShell" hidden>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-mark">I</div><div><strong>INPINE</strong><small>INVENTORY SYSTEM</small></div></div>
+  <div class="nav-label">MENU UTAMA</div>
+  <button class="nav-item active" data-page="dashboard"><span>▦</span> Dashboard</button>
+  <div class="nav-group">
+    <button class="nav-item nav-parent" id="inventoryGroupToggle" aria-expanded="true"><span>▤</span> Inventory <span class="nav-chevron">⌄</span></button>
+    <div class="nav-submenu" id="inventorySubmenu">
+      <button class="nav-subitem" data-page="inventory">Data Inventory</button>
+      <button class="nav-subitem" data-page="transfer">Transfer Stok</button>
+      <button class="nav-subitem" data-page="inbound">Barang Masuk</button>
+      <button class="nav-subitem" data-page="usage">Pemakaian & Waste</button>
+      <button class="nav-subitem" data-page="history">Riwayat Transaksi</button>
+    </div>
+  </div>
+  <button class="nav-item" data-page="finance"><span>▣</span> Keuangan</button>
+  <div class="sidebar-bottom"><div class="storage-note"><span class="dot"></span><div><b>Mode Demo</b><small>Data tersimpan di browser ini</small></div></div><button id="exportBtn" class="export-btn">↓ Export data JSON</button></div>
+</aside>
+<main class="main">
+<header class="topbar"><button class="mobile-menu" id="menuBtn">☰</button><div><div class="eyebrow">INPINE COFFEE / OPERASIONAL</div><h1 id="pageTitle">Dashboard</h1></div><div class="top-right"><span class="today" id="today"></span><button id="logoutBtn" class="secondary logout-btn">Keluar</button><div class="avatar">IC</div></div></header>
+<div class="content">
+<section class="page active" id="page-dashboard">
+ <div class="welcome"><div><div class="eyebrow light">INVENTORY OVERVIEW</div><h2>Kontrol stok lebih mudah.</h2><p>Pantau persediaan gudang dan cafe dalam satu tempat.</p></div><div class="welcome-icon">☕</div></div>
+ <div class="stats-grid" id="stats"></div>
+ <div class="two-col"><div class="panel"><div class="panel-head"><div><h3>Stok per lokasi</h3><p>Ringkasan jumlah item berdasarkan lokasi</p></div><button class="text-btn" data-go="inventory">Lihat inventory →</button></div><div id="locationSummary"></div></div><div class="panel"><div class="panel-head"><div><h3>Perlu diperhatikan</h3><p>Bahan yang mencapai batas minimum</p></div><span class="pill warning">Stok minimum</span></div><div id="lowStock"></div></div></div>
+ <div class="panel"><div class="panel-head"><div><h3>Aktivitas terbaru</h3><p>Transaksi inventory terakhir</p></div><button class="text-btn" data-go="history">Lihat semua →</button></div><div class="table-wrap"><table><thead><tr><th>TANGGAL</th><th>AKTIVITAS</th><th>BAHAN</th><th>LOKASI</th><th>JUMLAH</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+</section>
+<section class="page" id="page-inventory">
+ <div class="page-actions"><div><h2>Data Inventory</h2><p>Kelola bahan baku dan saldo stok di setiap lokasi.</p></div><button class="primary" id="addItemBtn">＋ Tambah bahan</button></div>
+ <div class="filter-row"><input id="inventorySearch" placeholder="Cari nama bahan..."/><select id="locationFilter"><option value="all">Semua lokasi</option><option value="gudang">Gudang</option><option value="cafe">Cafe</option></select></div>
+ <div class="panel"><div class="table-wrap"><table><thead><tr><th>NAMA BAHAN</th><th>KATEGORI</th><th>GUDANG</th><th>CAFE</th><th>SATUAN</th><th>MINIMUM</th><th>STATUS</th><th></th></tr></thead><tbody id="inventoryRows"></tbody></table></div></div>
+</section>
+<section class="page" id="page-transfer">
+ <div class="page-actions"><div><h2>Transfer Stok</h2><p>Pindahkan bahan dari gudang ke cafe. Saldo diperbarui saat disimpan.</p></div></div>
+ <div class="form-layout"><div class="panel form-panel"><div class="form-heading"><div class="form-icon blue">⇄</div><div><h3>Transfer Gudang → Cafe</h3><p>Pastikan jumlah barang yang dipindahkan sudah sesuai.</p></div></div><form id="transferForm" class="form-grid"><label class="full">Bahan baku<select id="transferItem" required></select></label><div class="stock-preview full" id="transferPreview">Pilih bahan untuk melihat stok tersedia.</div><label>Jumlah transfer<input id="transferQty" type="number" min="0.001" step="0.001" placeholder="Contoh: 2" required></label><label>Satuan<input id="transferUnit" disabled></label><label class="full">Catatan (opsional)<textarea id="transferNote" rows="3" placeholder="Contoh: Restock kebutuhan operasional"></textarea></label><div class="full form-footer"><button class="primary" type="submit">Simpan transfer</button></div></form></div><div class="side-info"><div class="info-card"><span class="info-symbol">ⓘ</span><h3>Transfer langsung</h3><p>Ketika transfer disimpan, stok gudang otomatis berkurang dan stok cafe bertambah dengan jumlah yang sama.</p></div><div class="info-card"><h3>Contoh perhitungan</h3><div class="mini-line"><span>Gudang sebelum</span><b id="exampleBefore">—</b></div><div class="mini-line"><span>Jumlah transfer</span><b id="exampleQty">—</b></div><div class="mini-line"><span>Gudang setelah</span><b id="exampleAfter">—</b></div></div></div></div>
+</section>
+<section class="page" id="page-inbound">
+ <div class="page-actions"><div><h2>Barang Masuk</h2><p>Catat pembelian atau penerimaan bahan baku ke gudang maupun cafe.</p></div></div>
+ <div class="panel form-panel narrow"><form id="inboundForm" class="form-grid"><label class="full">Bahan baku<select id="inboundItem" required></select></label><label>Lokasi penerimaan<select id="inboundLocation"><option value="gudang">Gudang</option><option value="cafe">Cafe</option></select></label><label>Jumlah<input id="inboundQty" type="number" min="0.001" step="0.001" required placeholder="Jumlah diterima"></label><label class="full">Catatan / supplier<input id="inboundNote" placeholder="Nama supplier atau nomor nota"></label><div class="full form-footer"><button class="primary">Simpan barang masuk</button></div></form></div>
+</section>
+<section class="page" id="page-usage">
+ <div class="page-actions"><div><h2>Pemakaian & Waste</h2><p>Catat bahan yang digunakan atau terbuang dari stok cafe.</p></div></div>
+ <div class="panel form-panel narrow"><form id="usageForm" class="form-grid"><label class="full">Bahan baku<select id="usageItem" required></select></label><label>Jenis transaksi<select id="usageType"><option value="Pemakaian">Pemakaian operasional</option><option value="Waste">Waste / rusak / terbuang</option></select></label><label>Jumlah<input id="usageQty" type="number" min="0.001" step="0.001" required placeholder="Jumlah"></label><div class="stock-preview full" id="usagePreview">Stok cafe akan ditampilkan setelah bahan dipilih.</div><label class="full">Catatan (opsional)<input id="usageNote" placeholder="Contoh: produksi minuman / susu tumpah"></label><div class="full form-footer"><button class="primary">Simpan transaksi</button></div></form></div>
+</section>
+<section class="page" id="page-history">
+ <div class="page-actions"><div><h2>Riwayat Transaksi</h2><p>Semua aktivitas perubahan stok tercatat di sini.</p></div><button class="secondary" id="historyExport">↓ Export CSV</button></div>
+ <div class="filter-row"><input id="historySearch" placeholder="Cari bahan atau aktivitas..."/><select id="historyType"><option value="all">Semua aktivitas</option><option>Transfer</option><option>Barang Masuk</option><option>Pemakaian</option><option>Waste</option><option>Penyesuaian</option></select></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>TANGGAL</th><th>AKTIVITAS</th><th>BAHAN</th><th>LOKASI / DETAIL</th><th>JUMLAH</th><th>CATATAN</th></tr></thead><tbody id="historyRows"></tbody></table></div></div>
+</section>
+<section class="page" id="page-finance">
+ <div class="page-actions"><div><h2>Keuangan</h2><p>Catat pemasukan harian dan pantau rekap berdasarkan periode.</p></div></div>
+ <div class="panel finance-entry">
+  <div class="panel-head"><div><h3>Pemasukan harian</h3><p>Masukkan pemasukan cash, debit/online, dan uang fisik di kasir.</p></div><span class="pill">Input harian</span></div>
+  <form id="revenueForm" class="form-grid">
+   <label>Tanggal<input id="revenueDate" type="date" required></label>
+   <label>Uang kasir (fisik di laci)<input id="cashierCash" type="number" min="0" step="1" placeholder="Contoh: 500000" required></label>
+   <label>Uang Cash<input id="cashAmount" type="number" min="0" step="1" placeholder="Contoh: 750000" required></label>
+   <label>Debit / Online<input id="onlineAmount" type="number" min="0" step="1" placeholder="Contoh: 350000" required></label>
+   <label class="full">Catatan (opsional)<input id="revenueNote" placeholder="Contoh: rekap shift / catatan kasir"></label>
+   <div class="revenue-total full"><span>Total pemasukan hari ini</span><strong id="revenueTotalPreview">Rp0</strong></div>
+   <div class="full form-footer"><button class="primary" type="submit">Simpan pemasukan</button></div>
+  </form>
+ </div>
+ <div class="finance-filters panel">
+  <div class="panel-head"><div><h3>Rekap pemasukan</h3><p>Lihat pemasukan bulanan atau tentukan tanggal sendiri.</p></div></div>
+  <div class="period-controls"><label>Periode<select id="revenuePeriod"><option value="month">Bulanan</option><option value="custom">Custom tanggal</option></select></label><label id="monthControl">Bulan<input id="revenueMonth" type="month"></label><label id="fromControl" hidden>Dari tanggal<input id="revenueFrom" type="date"></label><label id="toControl" hidden>Sampai tanggal<input id="revenueTo" type="date"></label><button class="secondary" id="applyRevenueFilter" type="button">Tampilkan</button></div>
+  <div class="stats-grid finance-stats"><div class="stat-card"><div class="stat-top">Total pemasukan</div><div class="stat-value" id="revenueSum">Rp0</div><div class="stat-sub">Cash + debit / online</div></div><div class="stat-card"><div class="stat-top">Total cash</div><div class="stat-value" id="revenueCashSum">Rp0</div><div class="stat-sub">Pembayaran tunai</div></div><div class="stat-card"><div class="stat-top">Debit / online</div><div class="stat-value" id="revenueOnlineSum">Rp0</div><div class="stat-sub">Pembayaran non-tunai</div></div><div class="stat-card"><div class="stat-top">Uang kasir</div><div class="stat-value" id="cashierCashSum">Rp0</div><div class="stat-sub">Uang fisik di laci kasir</div></div></div>
+  <div class="table-wrap"><table><thead><tr><th>TANGGAL</th><th>CASH</th><th>DEBIT / ONLINE</th><th>TOTAL PEMASUKAN</th><th>UANG KASIR</th><th>CATATAN</th><th></th></tr></thead><tbody id="revenueRows"></tbody></table></div>
+ </div>
+</section>
+</div><footer>INPINE INVENTORY <span>•</span> Versi 1.1</footer>
+</main></div>
+<div class="modal-backdrop" id="itemModal"><div class="modal"><div class="modal-head"><div><h3 id="modalTitle">Tambah bahan baku</h3><p>Isi informasi bahan baku yang dikelola.</p></div><button class="close" data-close>×</button></div><form id="itemForm" class="form-grid"><input type="hidden" id="editId"><label class="full">Nama bahan<input id="itemName" required placeholder="Contoh: Susu UHT"></label><label>Kategori<select id="itemCategory"><option>Biji kopi</option><option>Susu & dairy</option><option>Sirup & pemanis</option><option>Bubuk & teh</option><option>Packaging</option><option>Lainnya</option></select></label><label>Satuan<input id="itemUnit" required placeholder="gram, ml, pcs"></label><label>Stok awal gudang<input id="itemWarehouse" type="number" min="0" step="0.001" value="0"></label><label>Stok awal cafe<input id="itemCafe" type="number" min="0" step="0.001" value="0"></label><label class="full">Batas minimum stok (per lokasi)<input id="itemMinimum" type="number" min="0" step="0.001" value="0"></label><div class="full form-footer"><button type="button" class="secondary" data-close>Batal</button><button class="primary">Simpan bahan</button></div></form></div></div>
+<div class="toast" id="toast"></div><script type="module" src="app.js"></script>
+</body></html>
